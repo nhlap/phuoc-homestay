@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  --color-son: #c01f2f;
+  --color-son-600: #a81b29;
+  --color-son-700: #8c1622;
+  --color-son-900: #4f0c13;
+  --color-son-50: #fbeceb;
+  --color-paper: #faf5ec;
+  --color-paper-2: #f2e9d9;
+  --color-paper-3: #e7dcc8;
+  --color-ink: #2a1d1a;
+  --color-ink-soft: #6b5a52;
+  --color-gold: #b08a45;
+
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Noto Serif Display", Georgia, "Times New Roman", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-son);
+  color: var(--color-paper);
+}
+
+/* Khung viền đôi gợi con dấu triện trong logo */
+.seal-frame {
+  position: relative;
+  border: 2px solid var(--color-son);
+  outline: 1px solid var(--color-son);
+  outline-offset: 4px;
+}
+
+.seal-rule {
+  height: 6px;
+  border-top: 2px solid var(--color-son);
+  border-bottom: 1px solid var(--color-son);
+}
+
+/* Hoa văn ô vuông kiểu mê cung chữ Phước – dùng làm nền nhẹ */
+.fret-bg {
+  background-image:
+    linear-gradient(var(--color-son) 2px, transparent 2px),
+    linear-gradient(90deg, var(--color-son) 2px, transparent 2px);
+  background-size: 28px 28px;
+  opacity: 0.06;
+}
+
+.input {
+  width: 100%;
+  border: 1px solid var(--color-paper-3);
+  background: #fff;
+  padding: 0.7rem 0.9rem;
+  border-radius: 2px;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-son);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-son) 15%, transparent);
+}
+
+.label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  border-radius: 2px;
+  transition: background 0.2s, color 0.2s, transform 0.2s, border-color 0.2s;
+  cursor: pointer;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--color-son);
+  color: var(--color-paper);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-son-700);
+}
+.btn-outline {
+  border: 1.5px solid var(--color-son);
+  color: var(--color-son);
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--color-son);
+  color: var(--color-paper);
+}
+.btn-ghost-light {
+  border: 1.5px solid color-mix(in srgb, var(--color-paper) 70%, transparent);
+  color: var(--color-paper);
+}
+.btn-ghost-light:hover {
+  background: var(--color-paper);
+  color: var(--color-son-700);
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-son);
+  font-weight: 600;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

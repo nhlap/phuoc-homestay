@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: phuoc-homestay-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_PASSWORD
+        value: phuoc2026
+      - key: ADMIN_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: "*"

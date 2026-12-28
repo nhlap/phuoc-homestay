@@ -1,0 +1,11 @@
+node_modules/
+.next/
+dist/
+.env
+.env.local
+.vercel/
+*.log
+.DS_Store
+backend/data/db.json
+backend/uploads/*
+!backend/uploads/.gitkeep

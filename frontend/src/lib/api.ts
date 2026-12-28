@@ -1,0 +1,128 @@
+export type BookingStatus = "pending" | "confirmed" | "cancelled";
+
+export interface Settings {
+  name: string;
+  tagline: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  aboutTitle: string;
+  aboutText: string;
+  diningTitle: string;
+  diningText: string;
+  phone: string;
+  zalo: string;
+  email: string;
+  address: string;
+  mapUrl: string;
+  checkInTime: string;
+  checkOutTime: string;
+  diningTimes: string[];
+  seatsPerSlot: number;
+  images: { logo: string; hero: string; about: string; dining: string };
+  gallery: string[];
+}
+
+export interface Room {
+  id: string;
+  slug: string;
+  name: string;
+  short: string;
+  description: string;
+  price: number;
+  capacity: number;
+  bed: string;
+  size: string;
+  amenities: string[];
+  images: string[];
+  active: boolean;
+}
+
+export interface SetMenu {
+  title: string;
+  price: number;
+  description: string;
+  image: string;
+}
+
+export interface SetMenus {
+  even: SetMenu;
+  odd: SetMenu;
+}
+
+export interface DailyMenu extends SetMenu {
+  date: string;
+}
+
+export interface Experience {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  price: string;
+  duration: string;
+  image: string;
+  active: boolean;
+}
+
+export interface RoomBooking {
+  id: string;
+  code: string;
+  roomId: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  guests: number;
+  name: string;
+  phone: string;
+  email: string;
+  note: string;
+  deposit?: string;
+  total: number;
+  status: BookingStatus;
+  createdAt: string;
+}
+
+export interface TableBooking {
+  id: string;
+  code: string;
+  date: string;
+  time: string;
+  guests: number;
+  name: string;
+  phone: string;
+  note: string;
+  deposit?: string;
+  menuTitle: string;
+  pricePerGuest: number;
+  total: number;
+  status: BookingStatus;
+  createdAt: string;
+}
+
+const SERVER_API = process.env.API_URL ?? "http://localhost:4000";
+
+/** Gọi API: trên server gọi thẳng backend, trên trình duyệt đi qua rewrite /api của Next. */
+export async function api<T>(path: string, init: RequestInit & { token?: string } = {}): Promise<T> {
+  const base = typeof window === "undefined" ? SERVER_API : "";
+  const headers = new Headers(init.headers);
+  if (init.body && !(init.body instanceof FormData)) headers.set("Content-Type", "application/json");
+  if (init.token) headers.set("Authorization", `Bearer ${init.token}`);
+  const res = await fetch(`${base}${path}`, { ...init, headers, cache: "no-store" });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? "Có lỗi xảy ra, vui lòng thử lại.");
+  return data as T;
+}
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+export async function getSite() {
+  return api<{ today: string; settings: Settings; rooms: Room[]; setMenus: SetMenus; experiences: Experience[] }>("/api/site");
+}
+
+export async function getMenus(days = 14) {
+  return api<{ today: string; setMenus: SetMenus; menus: DailyMenu[] }>(`/api/menus?days=${days}`);
+}

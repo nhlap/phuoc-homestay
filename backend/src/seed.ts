@@ -162,6 +162,7 @@ export function buildSeed(): Database {
         active: true,
       },
     ],
+    expenses: [],
     roomBookings: [],
     tableBookings: [],
   };

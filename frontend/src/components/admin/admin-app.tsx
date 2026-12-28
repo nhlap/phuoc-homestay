@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  BarChart3,
   BedDouble,
   CalendarDays,
   ExternalLink,
@@ -10,6 +11,7 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
+  Receipt,
   Sparkles,
   UtensilsCrossed,
   BookOpen,
@@ -18,15 +20,19 @@ import { api, ApiError } from "@/lib/api";
 import { AdminContext, type Overview } from "./context";
 import { DashboardTab } from "./dashboard-tab";
 import { RoomBookingsTab, TableBookingsTab } from "./bookings-tab";
+import { ExpensesTab } from "./expenses-tab";
 import { ExperiencesTab } from "./experiences-tab";
 import { MenusTab } from "./menus-tab";
+import { RevenueTab } from "./revenue-tab";
 import { RoomsTab } from "./rooms-tab";
 import { SiteTab } from "./site-tab";
 
 const TABS = [
   { id: "dashboard", label: "Tổng quan", icon: LayoutDashboard },
-  { id: "room-bookings", label: "Đơn đặt phòng", icon: CalendarDays },
   { id: "table-bookings", label: "Đơn đặt bàn", icon: UtensilsCrossed },
+  { id: "room-bookings", label: "Đơn đặt phòng", icon: CalendarDays },
+  { id: "revenue", label: "Doanh thu", icon: BarChart3 },
+  { id: "expenses", label: "Chi phí", icon: Receipt },
   { id: "menus", label: "Menu theo ngày", icon: BookOpen },
   { id: "experiences", label: "Trải nghiệm", icon: Sparkles },
   { id: "rooms", label: "Phòng", icon: BedDouble },
@@ -137,6 +143,8 @@ export function AdminApp() {
           {tab === "dashboard" && <DashboardTab goTo={setTab} />}
           {tab === "room-bookings" && <RoomBookingsTab />}
           {tab === "table-bookings" && <TableBookingsTab />}
+          {tab === "revenue" && <RevenueTab />}
+          {tab === "expenses" && <ExpensesTab />}
           {tab === "menus" && <MenusTab />}
           {tab === "experiences" && <ExperiencesTab />}
           {tab === "rooms" && <RoomsTab />}

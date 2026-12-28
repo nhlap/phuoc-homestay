@@ -5,7 +5,8 @@ import type { RoomBooking, TableBooking, Settings } from "./types.ts";
 
 const rb = (p: Partial<RoomBooking>): RoomBooking => ({
   id: "x", code: "c", roomId: "dong", checkIn: "2027-01-10", checkOut: "2027-01-12", nights: 2,
-  guests: 2, name: "A", phone: "1", email: "", note: "", deposit: "", total: 0, status: "pending", createdAt: "", ...p,
+  guests: 2, name: "A", phone: "1", email: "", note: "", deposit: "", extraFee: 0, extraNote: "", completedAt: "",
+  total: 0, status: "pending", createdAt: "", ...p,
 });
 
 test("date helpers", () => {
@@ -32,7 +33,7 @@ test("room availability ignores cancelled bookings and other rooms", () => {
 test("seats left per slot", () => {
   const tb = (guests: number, status: TableBooking["status"] = "confirmed"): TableBooking => ({
     id: "t", code: "c", date: "2027-01-10", time: "18:00", guests, name: "", phone: "", note: "", deposit: "",
-    menuTitle: "", pricePerGuest: 0, total: 0, status, createdAt: "",
+    extraFee: 0, extraNote: "", completedAt: "", menuTitle: "", pricePerGuest: 0, total: 0, status, createdAt: "",
   });
   const db = { settings: { seatsPerSlot: 10 } as Settings, tableBookings: [tb(4), tb(3, "cancelled"), tb(2, "pending")] };
   assert.equal(seatsLeft(db, "2027-01-10", "18:00"), 4);

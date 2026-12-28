@@ -127,6 +127,9 @@ export function createApp() {
       id: crypto.randomUUID(),
       code: bookingCode("P"),
       deposit: "",
+      extraFee: 0,
+      extraNote: "",
+      completedAt: "",
       nights,
       total: nights * room.price,
       status: "pending" as BookingStatus,
@@ -159,6 +162,9 @@ export function createApp() {
       id: crypto.randomUUID(),
       code: bookingCode("B"),
       deposit: "",
+      extraFee: 0,
+      extraNote: "",
+      completedAt: "",
       menuTitle: menu.title,
       pricePerGuest: menu.price,
       total: menu.price * body.guests,
@@ -190,12 +196,17 @@ export function createApp() {
       setMenus: data.setMenus,
       menus: [...data.menus].sort((a, b) => a.date.localeCompare(b.date)),
       experiences: data.experiences,
+      expenses: [...data.expenses].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)),
       rooms: data.rooms,
       settings: data.settings,
     });
   });
 
-  const status = z.object({ status: z.enum(["pending", "confirmed", "cancelled"]) });
+  const status = z.object({ status: z.enum(["pending", "confirmed", "completed", "cancelled"]) });
+  const completeSchema = z.object({
+    extraFee: z.number().int().min(0).max(500_000_000).default(0),
+    extraNote: z.string().trim().max(300).default(""),
+  });
 
   admin.post("/bookings/room", (req, res) => {
     const body = z
@@ -223,6 +234,9 @@ export function createApp() {
       ...body,
       id: crypto.randomUUID(),
       code: bookingCode("P"),
+      extraFee: 0,
+      extraNote: "",
+      completedAt: "",
       nights,
       total: nights * room.price,
       createdAt: new Date().toISOString(),
@@ -261,6 +275,9 @@ export function createApp() {
       phone: body.phone,
       note: body.note,
       deposit: body.deposit,
+      extraFee: 0,
+      extraNote: "",
+      completedAt: "",
       menuTitle,
       pricePerGuest,
       total: pricePerGuest * body.guests,
@@ -270,6 +287,30 @@ export function createApp() {
     data.tableBookings.push(booking);
     save();
     res.status(201).json(booking);
+  });
+
+  admin.post("/bookings/room/:id/complete", (req, res) => {
+    const { extraFee, extraNote } = completeSchema.parse(req.body);
+    const b = db().roomBookings.find((x) => x.id === req.params.id);
+    if (!b) throw new HttpError(404, "Không tìm thấy đơn.");
+    b.extraFee = extraFee;
+    b.extraNote = extraNote;
+    b.status = "completed";
+    b.completedAt = new Date().toISOString();
+    save();
+    res.json(b);
+  });
+
+  admin.post("/bookings/table/:id/complete", (req, res) => {
+    const { extraFee, extraNote } = completeSchema.parse(req.body);
+    const b = db().tableBookings.find((x) => x.id === req.params.id);
+    if (!b) throw new HttpError(404, "Không tìm thấy đơn.");
+    b.extraFee = extraFee;
+    b.extraNote = extraNote;
+    b.status = "completed";
+    b.completedAt = new Date().toISOString();
+    save();
+    res.json(b);
   });
 
   admin.patch("/bookings/room/:id", (req, res) => {
@@ -406,6 +447,37 @@ export function createApp() {
   admin.delete("/experiences/:id", (req, res) => {
     const data = db();
     data.experiences = data.experiences.filter((e) => e.id !== req.params.id);
+    save();
+    res.json({ ok: true });
+  });
+
+  const expenseSchema = z.object({
+    category: z.enum([
+      "MARKET",
+      "SERVICE_STAFF",
+      "KITCHEN_HELPER",
+      "LAUNDRY",
+      "CLEANING",
+      "ELECTRICITY_WATER",
+      "REPAIR",
+      "OTHER",
+    ]),
+    amount: z.number().int().min(1, "Số tiền phải lớn hơn 0").max(1_000_000_000),
+    description: z.string().trim().max(300).default(""),
+    date: isoDate,
+  });
+
+  admin.post("/expenses", (req, res) => {
+    const body = expenseSchema.parse(req.body);
+    const item = { id: crypto.randomUUID(), ...body, createdAt: new Date().toISOString() };
+    db().expenses.push(item);
+    save();
+    res.status(201).json(item);
+  });
+
+  admin.delete("/expenses/:id", (req, res) => {
+    const data = db();
+    data.expenses = data.expenses.filter((e) => e.id !== req.params.id);
     save();
     res.json({ ok: true });
   });

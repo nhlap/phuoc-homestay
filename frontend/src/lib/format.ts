@@ -35,5 +35,29 @@ export function nightsBetween(a: string, b: string) {
 export const STATUS_LABEL = {
   pending: "Chờ xác nhận",
   confirmed: "Đã xác nhận",
+  completed: "Hoàn thành",
   cancelled: "Đã hủy",
 } as const;
+
+export const EXPENSE_CATEGORY_LABELS = {
+  MARKET: "Tiền đi chợ",
+  SERVICE_STAFF: "Công phục vụ",
+  KITCHEN_HELPER: "Phụ bếp",
+  LAUNDRY: "Giặt là",
+  CLEANING: "Dọn phòng",
+  ELECTRICITY_WATER: "Điện / Nước",
+  REPAIR: "Sửa chữa / Bảo trì",
+  OTHER: "Chi phí khác",
+} as const;
+
+/** Trích số tiền (VNĐ) từ input text (VD: "150.000" hoặc "150000" → 150000). */
+export function parseVndInput(raw: string): number {
+  const digits = raw.replace(/[^\d]/g, "");
+  return digits ? Number(digits) : 0;
+}
+
+/** Định dạng lại input text tiền tệ theo dấu chấm hàng nghìn. */
+export function formatVndInput(raw: string): string {
+  const digits = raw.replace(/[^\d]/g, "");
+  return digits ? Number(digits).toLocaleString("vi-VN") : "";
+}

@@ -1,4 +1,23 @@
-export type BookingStatus = "pending" | "confirmed" | "cancelled";
+export type BookingStatus = "pending" | "confirmed" | "completed" | "cancelled";
+
+export type ExpenseCategory =
+  | "MARKET"
+  | "SERVICE_STAFF"
+  | "KITCHEN_HELPER"
+  | "LAUNDRY"
+  | "CLEANING"
+  | "ELECTRICITY_WATER"
+  | "REPAIR"
+  | "OTHER";
+
+export interface Expense {
+  id: string;
+  category: ExpenseCategory;
+  amount: number;
+  description: string;
+  date: string; // YYYY-MM-DD
+  createdAt: string;
+}
 
 export interface SiteImages {
   logo: string;
@@ -79,6 +98,9 @@ export interface RoomBooking {
   email: string;
   note: string;
   deposit: string;
+  extraFee: number;
+  extraNote: string;
+  completedAt: string;
   total: number;
   status: BookingStatus;
   createdAt: string;
@@ -94,6 +116,9 @@ export interface TableBooking {
   phone: string;
   note: string;
   deposit: string;
+  extraFee: number;
+  extraNote: string;
+  completedAt: string;
   menuTitle: string;
   pricePerGuest: number;
   total: number;
@@ -107,6 +132,7 @@ export interface Database {
   setMenus: { even: SetMenu; odd: SetMenu };
   menus: DailyMenu[];
   experiences: Experience[];
+  expenses: Expense[];
   roomBookings: RoomBooking[];
   tableBookings: TableBooking[];
 }

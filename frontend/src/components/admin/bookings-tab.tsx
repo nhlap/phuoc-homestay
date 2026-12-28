@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Phone, Plus, X } from "lucide-react";
+import { Check, CheckCircle2, Phone, Plus, X } from "lucide-react";
 import { api, type BookingStatus } from "@/lib/api";
 import { STATUS_LABEL, fullDate, vnd } from "@/lib/format";
 import { useAdmin } from "./context";
+import { CompleteBookingModal, type CompletableBooking } from "./complete-booking-modal";
 import { CreateRoomBookingModal, CreateTableBookingModal } from "./create-booking-modal";
 
 export function StatusPill({ status }: { status: BookingStatus }) {
   const cls = {
     pending: "bg-gold/15 text-[#7a5a1c]",
-    confirmed: "bg-emerald-100 text-emerald-800",
+    confirmed: "bg-sky-100 text-sky-800",
+    completed: "bg-emerald-100 text-emerald-800",
     cancelled: "bg-paper-3 text-ink-soft line-through",
   }[status];
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{STATUS_LABEL[status]}</span>;
@@ -29,15 +31,33 @@ function useStatusChange(kind: "room" | "table") {
   };
 }
 
-function Actions({ status, onChange }: { status: BookingStatus; onChange: (s: BookingStatus) => void }) {
+function Actions({
+  status,
+  onChange,
+  onComplete,
+}: {
+  status: BookingStatus;
+  onChange: (s: BookingStatus) => void;
+  onComplete: () => void;
+}) {
   return (
-    <div className="flex justify-end gap-1.5">
-      {status !== "confirmed" && (
-        <button onClick={() => onChange("confirmed")} className="inline-flex items-center gap-1 rounded-sm bg-emerald-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">
+    <div className="flex flex-wrap justify-end gap-1.5">
+      {status === "pending" && (
+        <button onClick={() => onChange("confirmed")} className="inline-flex items-center gap-1 rounded-sm bg-sky-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-sky-800">
           <Check className="size-3.5" /> Xác nhận
         </button>
       )}
-      {status !== "cancelled" && (
+      {(status === "pending" || status === "confirmed") && (
+        <button onClick={onComplete} className="inline-flex items-center gap-1 rounded-sm bg-emerald-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">
+          <CheckCircle2 className="size-3.5" /> Hoàn thành
+        </button>
+      )}
+      {status === "completed" && (
+        <button onClick={onComplete} className="rounded-sm border border-paper-3 px-2.5 py-1.5 text-xs text-ink-soft hover:border-son hover:text-son">
+          Sửa phát sinh
+        </button>
+      )}
+      {status !== "cancelled" && status !== "completed" && (
         <button onClick={() => onChange("cancelled")} className="inline-flex items-center gap-1 rounded-sm border border-paper-3 px-2.5 py-1.5 text-xs font-semibold text-ink-soft hover:border-son hover:text-son">
           <X className="size-3.5" /> Hủy
         </button>
@@ -55,6 +75,7 @@ const FILTERS: { id: "all" | BookingStatus; label: string }[] = [
   { id: "all", label: "Tất cả" },
   { id: "pending", label: "Chờ xác nhận" },
   { id: "confirmed", label: "Đã xác nhận" },
+  { id: "completed", label: "Hoàn thành" },
   { id: "cancelled", label: "Đã hủy" },
 ];
 
@@ -83,6 +104,7 @@ export function RoomBookingsTab() {
   const change = useStatusChange("room");
   const [filter, setFilter] = useState<"all" | BookingStatus>("all");
   const [creating, setCreating] = useState(false);
+  const [completing, setCompleting] = useState<CompletableBooking | null>(null);
   const rooms = Object.fromEntries(data.rooms.map((r) => [r.id, r.name]));
   const all = [...data.roomBookings].sort((a, b) => b.checkIn.localeCompare(a.checkIn));
   const list = filter === "all" ? all : all.filter((b) => b.status === filter);
@@ -97,6 +119,7 @@ export function RoomBookingsTab() {
         </button>
       </div>
       {creating && <CreateRoomBookingModal onClose={() => setCreating(false)} />}
+      {completing && <CompleteBookingModal booking={completing} onClose={() => setCompleting(null)} />}
       {!list.length ? (
         <Empty text="Chưa có đơn đặt phòng nào." />
       ) : (
@@ -128,10 +151,32 @@ export function RoomBookingsTab() {
                     <p className="text-ink-soft">→ {fullDate(b.checkOut)}</p>
                     <p className="text-xs text-ink-soft">{b.nights} đêm · {b.guests} khách</p>
                   </td>
-                  <td className="p-3 text-right font-semibold">{vnd(b.total)}</td>
+                  <td className="p-3 text-right">
+                    <p className="font-semibold">{vnd(b.total + (b.extraFee ?? 0))}</p>
+                    {!!b.extraFee && <p className="text-xs text-son">+{vnd(b.extraFee)} phát sinh</p>}
+                    {b.extraNote && <p className="text-[11px] text-ink-soft italic">{b.extraNote}</p>}
+                  </td>
                   <td className="p-3 text-ink-soft">{b.deposit || "—"}</td>
                   <td className="p-3"><StatusPill status={b.status} /></td>
-                  <td className="p-3"><Actions status={b.status} onChange={(s) => change(b.id, s)} /></td>
+                  <td className="p-3">
+                    <Actions
+                      status={b.status}
+                      onChange={(s) => change(b.id, s)}
+                      onComplete={() =>
+                        setCompleting({
+                          kind: "room",
+                          id: b.id,
+                          code: b.code,
+                          guestName: b.name,
+                          summary: `${rooms[b.roomId] ?? b.roomId} · ${fullDate(b.checkIn)} → ${fullDate(b.checkOut)} (${b.nights} đêm)`,
+                          baseTotal: b.total,
+                          deposit: b.deposit,
+                          extraFee: b.extraFee,
+                          extraNote: b.extraNote,
+                        })
+                      }
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -147,6 +192,7 @@ export function TableBookingsTab() {
   const change = useStatusChange("table");
   const [filter, setFilter] = useState<"all" | BookingStatus>("all");
   const [creating, setCreating] = useState(false);
+  const [completing, setCompleting] = useState<CompletableBooking | null>(null);
   const all = [...data.tableBookings].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
   const list = filter === "all" ? all : all.filter((b) => b.status === filter);
   const counts = { all: all.length, ...Object.fromEntries(FILTERS.slice(1).map((f) => [f.id, all.filter((b) => b.status === f.id).length])) };
@@ -160,6 +206,7 @@ export function TableBookingsTab() {
         </button>
       </div>
       {creating && <CreateTableBookingModal onClose={() => setCreating(false)} />}
+      {completing && <CompleteBookingModal booking={completing} onClose={() => setCompleting(null)} />}
       {!list.length ? (
         <Empty text="Chưa có đơn đặt bàn nào." />
       ) : (
@@ -190,10 +237,32 @@ export function TableBookingsTab() {
                     <p className="font-semibold">{b.time} · {b.guests} khách</p>
                   </td>
                   <td className="p-3">{b.menuTitle}</td>
-                  <td className="p-3 text-right font-semibold">{vnd(b.total)}</td>
+                  <td className="p-3 text-right">
+                    <p className="font-semibold">{vnd(b.total + (b.extraFee ?? 0))}</p>
+                    {!!b.extraFee && <p className="text-xs text-son">+{vnd(b.extraFee)} phát sinh</p>}
+                    {b.extraNote && <p className="text-[11px] text-ink-soft italic">{b.extraNote}</p>}
+                  </td>
                   <td className="p-3 text-ink-soft">{b.deposit || "—"}</td>
                   <td className="p-3"><StatusPill status={b.status} /></td>
-                  <td className="p-3"><Actions status={b.status} onChange={(s) => change(b.id, s)} /></td>
+                  <td className="p-3">
+                    <Actions
+                      status={b.status}
+                      onChange={(s) => change(b.id, s)}
+                      onComplete={() =>
+                        setCompleting({
+                          kind: "table",
+                          id: b.id,
+                          code: b.code,
+                          guestName: b.name,
+                          summary: `${b.menuTitle} · ${fullDate(b.date)} lúc ${b.time} (${b.guests} khách)`,
+                          baseTotal: b.total,
+                          deposit: b.deposit,
+                          extraFee: b.extraFee,
+                          extraNote: b.extraNote,
+                        })
+                      }
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>

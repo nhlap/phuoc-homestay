@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { api, type DailyMenu, type Experience, type Room, type RoomBooking, type SetMenus, type Settings, type TableBooking } from "@/lib/api";
+import { api, type DailyMenu, type Expense, type Experience, type Room, type RoomBooking, type SetMenus, type Settings, type TableBooking } from "@/lib/api";
 
 export interface Overview {
   today: string;
@@ -10,6 +10,7 @@ export interface Overview {
   setMenus: SetMenus;
   menus: DailyMenu[];
   experiences: Experience[];
+  expenses: Expense[];
   rooms: Room[];
   settings: Settings;
 }

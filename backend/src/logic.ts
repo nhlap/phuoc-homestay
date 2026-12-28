@@ -1,6 +1,6 @@
 import type { BookingStatus, DailyMenu, Database, RoomBooking, TableBooking } from "./types.ts";
 
-const ACTIVE: BookingStatus[] = ["pending", "confirmed"];
+const ACTIVE: BookingStatus[] = ["pending", "confirmed", "completed"];
 const DAY_MS = 86_400_000;
 
 export function isIsoDate(value: string): boolean {

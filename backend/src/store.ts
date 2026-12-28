@@ -14,6 +14,8 @@ export function db(): Database {
   if (cache) return cache;
   if (fs.existsSync(DATA_FILE)) {
     cache = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")) as Database;
+    if (!cache.expenses) cache.expenses = [];
+    if (!cache.experiences) cache.experiences = [];
   } else {
     cache = buildSeed();
     save();

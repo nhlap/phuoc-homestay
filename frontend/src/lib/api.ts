@@ -169,7 +169,7 @@ export class ApiError extends Error {
 }
 
 export async function getSite() {
-  if (typeof window === "undefined" && !process.env.API_URL && process.env.DATABASE_URL) {
+  if (typeof window === "undefined" && process.env.DATABASE_URL) {
     const { loadDb, todayVN } = await import("./server-db");
     const data = await loadDb();
     return {
@@ -184,7 +184,7 @@ export async function getSite() {
 }
 
 export async function getMenus(days = 14) {
-  if (typeof window === "undefined" && !process.env.API_URL && process.env.DATABASE_URL) {
+  if (typeof window === "undefined" && process.env.DATABASE_URL) {
     const { addDays, loadDb, resolveMenuForDate, todayVN } = await import("./server-db");
     const today = todayVN();
     const data = await loadDb();

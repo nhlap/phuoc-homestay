@@ -16,7 +16,7 @@ import {
   todayVN,
 } from "./logic.ts";
 import { UPLOAD_DIR } from "./seed.ts";
-import { db, reset, save } from "./store.ts";
+import { db, getMedia, reset, save, saveMedia, storageMode } from "./store.ts";
 import type { BookingStatus } from "./types.ts";
 
 class HttpError extends Error {
@@ -30,13 +30,7 @@ const phone = z.string().trim().regex(/^[0-9+\s.]{8,15}$/, "Số điện thoại
 const imageUrl = z.string().max(500);
 
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: UPLOAD_DIR,
-    filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase() || ".jpg";
-      cb(null, `${Date.now()}-${crypto.randomBytes(4).toString("hex")}${ext}`);
-    },
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => cb(null, /^image\/(jpeg|png|webp|gif|avif)$/.test(file.mimetype)),
 });
@@ -50,11 +44,19 @@ export function createApp() {
     }),
   );
   app.use(express.json({ limit: "1mb" }));
+  app.get("/media/uploads/:filename", async (req, res, next) => {
+    const filename = path.basename(req.params.filename);
+    const media = await getMedia(filename);
+    if (!media) return next();
+    res.setHeader("Content-Type", media.mime);
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.send(media.bytes);
+  });
   app.use("/media/uploads", express.static(UPLOAD_DIR, { maxAge: "1h" }));
 
   // ---------- Công khai ----------
   app.get("/api/health", (_req, res) => {
-    res.json({ ok: true, storage: "json-file", today: todayVN() });
+    res.json({ ok: true, storage: storageMode(), today: todayVN() });
   });
 
   app.get("/api/site", (_req, res) => {
@@ -482,14 +484,21 @@ export function createApp() {
     res.json({ ok: true });
   });
 
-  admin.post("/upload", upload.array("files", 20), (req, res) => {
+  admin.post("/upload", upload.array("files", 20), async (req, res) => {
     const files = (req.files as Express.Multer.File[] | undefined) ?? [];
     if (!files.length) throw new HttpError(400, "Chỉ nhận file ảnh (jpg, png, webp), tối đa 10MB.");
-    res.status(201).json({ urls: files.map((f) => `/media/uploads/${f.filename}`) });
+    const urls: string[] = [];
+    for (const f of files) {
+      const ext = path.extname(f.originalname).toLowerCase() || ".jpg";
+      const filename = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}${ext}`;
+      await saveMedia(filename, f.mimetype || "image/jpeg", f.buffer);
+      urls.push(`/media/uploads/${filename}`);
+    }
+    res.status(201).json({ urls });
   });
 
-  admin.post("/reset", (_req, res) => {
-    reset();
+  admin.post("/reset", async (_req, res) => {
+    await reset();
     res.json({ ok: true });
   });
 

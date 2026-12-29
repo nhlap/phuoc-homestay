@@ -1,4 +1,7 @@
-import { reset } from "./store.ts";
+import "dotenv/config";
+import { initStore, reset } from "./store.ts";
 
-const data = reset();
-console.log(`Đã nạp lại dữ liệu mẫu: ${data.rooms.length} phòng, ${data.menus.length} menu.`);
+await initStore();
+const data = await reset();
+console.log(`Đã nạp lại dữ liệu mẫu: ${data.rooms.length} phòng, 2 set menu (lẻ/chẵn).`);
+process.exit(0);

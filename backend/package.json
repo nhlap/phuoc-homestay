@@ -13,10 +13,12 @@
     "db:reset": "tsx src/reset.ts"
   },
   "dependencies": {
+    "@types/pg": "^8.23.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^5.1.0",
     "multer": "^2.0.0",
+    "pg": "^8.23.1",
     "tsx": "^4.19.0",
     "zod": "^3.24.0"
   },

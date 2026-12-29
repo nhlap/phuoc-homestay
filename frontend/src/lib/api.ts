@@ -169,9 +169,27 @@ export class ApiError extends Error {
 }
 
 export async function getSite() {
+  if (typeof window === "undefined" && !process.env.API_URL && process.env.DATABASE_URL) {
+    const { loadDb, todayVN } = await import("./server-db");
+    const data = await loadDb();
+    return {
+      today: todayVN(),
+      settings: data.settings,
+      rooms: data.rooms.filter((r) => r.active),
+      setMenus: data.setMenus,
+      experiences: data.experiences.filter((e) => e.active),
+    };
+  }
   return api<{ today: string; settings: Settings; rooms: Room[]; setMenus: SetMenus; experiences: Experience[] }>("/api/site");
 }
 
 export async function getMenus(days = 14) {
+  if (typeof window === "undefined" && !process.env.API_URL && process.env.DATABASE_URL) {
+    const { addDays, loadDb, resolveMenuForDate, todayVN } = await import("./server-db");
+    const today = todayVN();
+    const data = await loadDb();
+    const menus = Array.from({ length: days }, (_, i) => resolveMenuForDate(data, addDays(today, i)));
+    return { today, setMenus: data.setMenus, menus };
+  }
   return api<{ today: string; setMenus: SetMenus; menus: DailyMenu[] }>(`/api/menus?days=${days}`);
 }

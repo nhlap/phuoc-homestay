@@ -25,7 +25,7 @@ export default async function Home() {
           <div className="rise max-w-2xl text-paper">
             <p className="eyebrow text-paper/75">{s.tagline}</p>
             <h1 className="mt-5 font-serif text-5xl leading-[1.05] md:text-7xl">{s.heroTitle}</h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/80">{s.heroSubtitle}</p>
+            <p className="mt-6 max-w-xl whitespace-pre-line text-lg leading-relaxed text-paper/80">{s.heroSubtitle}</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Link href="/dat-ban" className="btn btn-primary px-7 py-3.5">
                 Đặt bàn ngay
@@ -47,7 +47,7 @@ export default async function Home() {
               <p className="eyebrow">Ẩm thực</p>
               <h2 className="mt-3 font-serif text-4xl md:text-5xl">{s.diningTitle}</h2>
             </div>
-            <p className="text-ink-soft md:text-right">{s.diningText}</p>
+            <p className="whitespace-pre-line text-ink-soft md:text-right">{s.diningText}</p>
           </div>
           <MenuOfDay today={today} setMenus={setMenus} />
         </div>
@@ -87,7 +87,7 @@ export default async function Home() {
                   <span className="block text-xs text-ink-soft">/ đêm</span>
                 </p>
               </div>
-              <p className="mt-3 text-ink-soft">{r.short}</p>
+              <p className="mt-3 whitespace-pre-line text-ink-soft">{r.short}</p>
               <div className="mt-5 flex flex-wrap gap-5 text-sm text-ink-soft">
                 <span className="flex items-center gap-2"><Users className="size-4 text-son" />{r.capacity} khách</span>
                 <span className="flex items-center gap-2"><BedDouble className="size-4 text-son" />{r.bed}</span>

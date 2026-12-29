@@ -31,7 +31,7 @@ export function SiteFooter({ s }: { s: Settings }) {
           <a href={`mailto:${s.email}`} className="flex items-center gap-3 hover:text-gold">
             <Mail className="size-4" /> {s.email}
           </a>
-          <a href={s.mapUrl} target="_blank" rel="noreferrer" className="flex items-start gap-3 hover:text-gold">
+          <a href={s.mapUrl} target="_blank" rel="noreferrer" className="flex items-start gap-3 whitespace-pre-line hover:text-gold">
             <MapPin className="mt-0.5 size-4 shrink-0" /> {s.address}
           </a>
         </div>
